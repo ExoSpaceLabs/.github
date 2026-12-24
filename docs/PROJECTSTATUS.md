@@ -2,452 +2,101 @@
 
 [Organization profile](../profile/README.md)
 
-**Snapshot:** 2026-10-26
+**Snapshot:** 2026-12-24 (GitHub repository, release and issue audit).
 
-This document records the current release baselines, active development lines, qualification state, dependency relationships, and immediate engineering priorities across the ExoSpaceLabs portfolio.
+This is the organization-wide **status and version inventory**, not an instruction to bump any software package. A **published GitHub Release**, a **documented application baseline**, an **unreleased development branch** and **physical qualification** are deliberately separate states.
 
 ## Portfolio Status
 
-| Project | Public baseline | Active development state | Immediate next milestone |
+| Repository | Latest public baseline | Current state | Next gate |
 | --- | --- | --- | --- |
-| [CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack) | **v2.1.0** | v2.2 validation-ownership refactor active; develop is ahead of main | Complete C11-as-single-protocol-authority audit across C++ boundaries |
-| [HardRT](https://github.com/ExoSpaceLabs/hardrt) | **0.6.0** | Released and qualified; main and develop aligned | Begin 0.7 timing/interference qualification and analytical-bound work |
-| [SpWKit](https://github.com/ExoSpaceLabs/spwkit) | **v0.7.0** | End-to-end transport campaign active; develop substantially ahead of release main | Resolve ACK/retry/performance anomalies, finish qualification, then v0.8 readiness freeze |
-| [EXN](https://github.com/ExoSpaceLabs/exn) | No system release | Central PUS-C architecture and complete component-to-component ICD authority defined | Implement and validate P0 Ground ↔ Pi communications ↔ STM32 OBC path |
-| [EXN-GS](https://github.com/ExoSpaceLabs/exn-gs) | No release yet | PUS-C Ground/HIL baseline implemented | Validate against real Pi/OBC path and keep mission semantics synchronized with EXN |
-| [WorldSat Monitor](https://github.com/ExoSpaceLabs/world-sat-monitor) | **v1.1.0** | Post-v1.1 UI resilience/mobile work on develop; Sites deployment PR active | Browser/WebGL E2E qualification and release-grade visual validation |
+| [CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack) | **v2.2.0 GitHub Release** (2026-12-12) | Published; Pi 5 and STM32H755 qualified. Three post-release compliance/validation issues under investigation. | Reproduce and disposition [#259–261](https://github.com/ExoSpaceLabs/CCSDSPack/issues); approve any v2.2.1 scope separately. |
+| [HardRT](https://github.com/ExoSpaceLabs/hardrt) | **0.7.0 GitHub Release** (2026-12-20) | Published; full H755 campaign PASS, 16/16 functional and 56/56 benchmark. | v0.8 planning; optional simultaneous mutex-expiry optimization and broader timing bounds, not retroactive 0.7 release blockers. |
+| [SpWKit](https://github.com/ExoSpaceLabs/spwkit) | **v0.7.0 GitHub Release** (2026-09-21) | Release stable; v0.8 development open, physical RAW Ethernet functionally PASS; throughput diagnosis, burst sensitivity and ECSS scope remain unresolved. | Close v0.8 [performance](https://github.com/ExoSpaceLabs/spwkit/issues/266) and [standards-applicability](https://github.com/ExoSpaceLabs/spwkit/issues/271) gates before freeze. |
+| [EXN](https://github.com/ExoSpaceLabs/exn) | **No system release** | Approved central P0 PUS-C architecture and generated interface baseline promoted to main 2026-12-10; main/develop heads match at audit. | Protect baseline, address only demonstrated ICD ambiguities, and execute [P0 implementation handoff](https://github.com/ExoSpaceLabs/exn/issues/19). |
+| [EXN-GS](https://github.com/ExoSpaceLabs/exn-gs) | **No published release** | Ground daemon, CLI, FTXUI and simulator baseline present; central P0 adoption and physical Pi/OBC conformance still open. | [Adopt approved P0 ICD](https://github.com/ExoSpaceLabs/exn-gs/issues/8) and perform [real HIL acceptance](https://github.com/ExoSpaceLabs/exn-gs/issues/9). |
+| [WorldSat Monitor](https://github.com/ExoSpaceLabs/world-sat-monitor) | **v1.1.0 documented application baseline** (no GitHub Release entry found) | Active development beyond main: ground-station manager, ESTRACK/SatNOGS catalogue, visibility/contact rendering and dedicated Analysis workspace with shared UTC cursor merged to develop; backend contact timeline PR open. | [AN-03 contact prediction](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/80), browser/WebGL qualification and distinct v1.2 release gate. |
+| [EXN Pi / exn-pi-cam](https://github.com/ExoSpaceLabs/exn-pi-cam) *(private)* | **No release** | Component boundaries documented; PI-COMMS/exn-linkd P0 implementation outstanding. | Implement Wi-Fi/TCP → supervised UART/COBS/PUS-C gateway. |
+| [EXN OBC / exn-mcu-rtos](https://github.com/ExoSpaceLabs/exn-mcu-rtos) *(private)* | **No release** | Design defined; [P0 CM7 bootstrap PR #17](https://github.com/ExoSpaceLabs/exn-mcu-rtos/pull/17) open, no accepted complete P0 Ground loop. | CM7 firmware/bootstrap, UART/COBS, released CCSDSPack C11, verification/HK; physical P0 acceptance. |
+| [EXN FPGA AI](https://github.com/ExoSpaceLabs/exn-fpga-ai) *(private)* | **No release** | Design placeholder; processing endpoint/USB/Ethernet/PS-PL implementations pending. | Defer optional FPGA control and Service 220 data plane until P0 control loop. |
+| [SpWKit FPGA](https://github.com/ExoSpaceLabs/spwkit-fpga) *(private)* | **No release** | KV260/Vivado and VHDL blink bring-up work; Rev-A LVDS adapter DRC-clean; real SpaceWire RTL/physical HIL not completed. | GPIO proof, LVDS path, owned SpaceWire RTL and driver integration. |
+| [.github](https://github.com/ExoSpaceLabs/.github), [.github-private](https://github.com/ExoSpaceLabs/.github-private) | **N/A** | Organization profile, public status and internal portfolio documentation; not independently versioned software. | Maintain an evidence-based, consistent inventory. |
 
-## Executive Position
+**Version authority:** GitHub Releases for CCSDSPack, HardRT and SpWKit; the current repository README for WorldSat's v1.1.0 application baseline. Do not equate release candidates, issue names or commits on `develop` with published releases. An absence of a GitHub Release does not establish that no tags or artifacts exist.
 
-The portfolio has moved materially since the previous snapshot:
+## Release and Qualification Evidence
 
-- **CCSDSPack v2.1.0 is now published**, not a release candidate. The C11 core is the released architecture; v2.2 is tightening the remaining C++/C protocol-validation boundary.
-- **HardRT 0.6.0 is now published**, with the full STM32H755 qualification already completed. The project has moved past 0.6 release closure into the 0.7 hard-real-time timing/interference phase.
-- **SpWKit v0.7.0 remains the stable release**, but active development is now centered on end-to-end transport diagnostics and performance qualification rather than basic functionality.
-- **EXN has clarified interface ownership**: EXN owns every mission-visible component-to-component contract, including interfaces between co-located Pi services. Only true implementation-internal contracts remain in component repositories.
-- **WorldSat Monitor v1.1.0 remains the stable application baseline**, while develop has accumulated post-release UI/mobile/recovery validation and the serverless Sites path remains an active PR.
-- **SpWKit FPGA has advanced from repository/setup planning into real KV260 bring-up**, with a standard-VHDL blink path and safer JTAG probing now present, while visible/measurable GPIO validation and the actual SpaceWire controller/RTL remain open.
+### CCSDSPack — v2.2.0 published
 
----
+- **Released 2026-12-12:** [v2.2.0](https://github.com/ExoSpaceLabs/CCSDSPack/releases/tag/v2.2.0), replacing v2.1.0 as the latest stable baseline.
+- Authoritative C11 packet/wire validation with C++17 ownership facade; incremental C11 stream reception, consolidated split/contiguous parsing, transactional paths, bounded CUC and installed-package documentation.
+- Frozen replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`: Pi 5 native arm64 C11 **3/3**, C++ **190/190**, installed-package/CLI qualification PASS; STM32H755 CM7 **eight sections / target PASS**. Linux, Windows and robustness CI accepted; timing tradeoffs recorded rather than hidden.
+- [#259](https://github.com/ExoSpaceLabs/CCSDSPack/issues/259) possible missing secondary-header bytes validation, [#260](https://github.com/ExoSpaceLabs/CCSDSPack/issues/260) optional strict ECSS PUS packet mode and [#261](https://github.com/ExoSpaceLabs/CCSDSPack/issues/261) mission-level compliance clarification are **post-release candidates**, not established v2.2.0 release failures.
 
-## CCSDSPack
+### HardRT — 0.7.0 published
 
-**Current public release:** **v2.1.0**, published 2026-10-25.
+- **Released 2026-12-20:** [0.7.0](https://github.com/ExoSpaceLabs/hardrt/releases/tag/0.7.0); historical 0.6.0 qualification remains valid for that earlier version.
+- Optimized private timed-IPC cancellation to O(1) queue traversal (insertion remains O(N)); expanded Cortex-M BASEPRI/scheduler/IPC diagnostic and boundedness evidence.
+- **Frozen qualification source:** `d8010f96c5d325dc2f8660de71fae3dfbfed9d8d`, STM32H755 CM7, **16/16 functional**, **56/56 mandatory benchmark**, board probe and Overall PASS, with zero failed/skipped. Extra development-only timing diagnostics are not mandatory release metrics.
+- **Scope:** reproducible configuration-specific evidence, *not* a universal WCET or schedulability guarantee. The intentionally adverse 32-waiter mutex-expiry measurement remains a v0.8 optimization candidate [#123](https://github.com/ExoSpaceLabs/hardrt/issues/123); test-task and clock constraints matter.
 
-### Released v2.1 baseline
+### SpWKit — v0.7.0 stable; v0.8 not released
 
-v2.1 establishes:
+- **Published:** [v0.7.0](https://github.com/ExoSpaceLabs/spwkit/releases/tag/v0.7.0). Public C11 backend/DRIVER contract, simulation, UDP, Linux DEVICE/VSPD, scoped ECSS-E-ST-50-12C software evidence and physical STM32 DMA/cache boundary are established.
+- Functional PC↔Pi 5, PC↔STM32H755 and Pi↔STM32H755 RAW Ethernet campaigns **PASS**, but this does not prove native SpaceWire electrical/FPGA interoperability or stable throughput.
+- [#266](https://github.com/ExoSpaceLabs/spwkit/issues/266) ACK/retry and host/clock performance attribution, [#264](https://github.com/ExoSpaceLabs/spwkit/issues/264) reproducible end-to-end performance campaign, and [PR #269](https://github.com/ExoSpaceLabs/spwkit/pull/269) burst sensitivity remain open.
+- [PR #270](https://github.com/ExoSpaceLabs/spwkit/pull/270) and [#271/#272](https://github.com/ExoSpaceLabs/spwkit/issues/271) assess ECSS E-ST-40/Q-ST-80 applicability and missing node management/MIB scope before ABI freeze. Positive compliance claims must stay confined to tested applicability rows.
+- **Do not call v0.8 released** or confuse the separate private SpWKit-FPGA RTL work with the public software release gate.
 
-- authoritative C11 protocol core;
-- compatible C++17 ownership/convenience layer;
-- Space Packet header/wire primitives;
-- CRC16 and endian helpers;
-- PUS-A/PUS-C TC/TM codecs;
-- numeric CUC time;
-- allocation-free packet views;
-- structured validation;
-- segmentation/reassembly;
-- stream walking;
-- pointer-native parsing;
-- caller-buffer packet finalization/encoding;
-- C-only and C++ installed-package consumers.
+## EXN — approved P0 definitions; implementation still pending
 
-Release qualification included native Raspberry Pi 5/arm64 acceptance and NUCLEO-H755ZI-Q/Cortex-M7 acceptance.
+EXN is the **single authority** for mission-visible logical component-to-component contracts, including co-located Pi services; internals of CM7↔CM4, Linux processes, PS↔PL and Ground daemon/UI remain owned by their implementation repositories.
 
-### v2.2 active work
-
-The development branch is now focused on a stricter architectural rule:
-
-> every protocol/wire rule has one authority: the C11 core.
-
-Current work includes:
-
-- removing duplicated C++ prevalidation before C codecs;
-- routing primary-header numeric/range validation through C11;
-- auditing PUS setters and TM decode boundaries;
-- preserving C++ object-state/ownership invariants without duplicating protocol constants;
-- adding C-only/C++ parity and negative/error-vector tests;
-- retaining performance evidence where validation-path changes affect cost.
-
-Open v2.2 PRs currently include the primary-header validation refactor and PUS TM validation-boundary cleanup.
-
-The released v2.1.0 behavior is not being rewritten by this work.
-
----
-
-## HardRT
-
-**Current public release:** **0.6.0**, published 2026-10-25.
-
-### 0.6 released capability
-
-0.6 adds the synchronization/timing semantics that were previously under qualification:
-
-- common absolute-tick timeout/deadline engine;
-- timed semaphore, queue, mutex, event and notification operations;
-- bounded waiter timeout/expiry handling;
-- statically bounded transitive priority inheritance under fixed-priority policies;
-- stable-phase periodic release via hrt_delay_until();
-- explicit deadline-miss semantics that preserve nominal phase;
-- documented distinction between structural bounds, measured timing evidence and universal WCET claims.
-
-### Qualification state
-
-The qualified NUCLEO-H755ZI-Q campaign passed:
-
-- **16/16 functional contracts**;
-- **52/52 benchmark metrics**;
-- **39 build/flash images**;
-- no failed/skipped release-gate cases.
-
-The release is now published and main / develop are aligned.
-
-### Qualification evidence policy
-
-The repository now keeps concise qualification summaries as the durable release record rather than storing complete raw logs from every deterministic run. Detailed diagnostics are regenerated on demand from the canonical qualification scripts when required.
-
-### Next phase: 0.7
-
-The next substantive engineering work is deeper hard-real-time qualification:
-
-- critical-section and bounded-operation characterization;
-- scheduler/context-switch decomposition;
-- ISR-to-task timing decomposition;
-- IPC handoff/copy-cost analysis;
-- periodic release jitter and interference characterization;
-- machine-readable timing evidence;
-- conversion of measured behavior into configuration-specific analytical bounds where justified.
-
-Pre-1 API hardening, architecture-neutral stack storage, diagnostic namespacing and final configuration/API freeze remain later roadmap work.
-
-Open 0.6 tracker issues may remain as historical/cleanup trackers; they no longer mean the 0.6 release is unpublished.
-
----
-
-## SpWKit
-
-**Current public release:** **v0.7.0**, published 2026-09-21.
-
-### Stable software contract
-
-The release provides:
-
-- C11 runtime plus optional C++17 wrapper;
-- deterministic simulator;
-- VSPW transport semantics;
-- UDP and RAW-Ethernet-capable provider architecture;
-- Linux DEVICE/VSPD support;
-- public DRIVER backend contract;
-- lifecycle, timeout, error, resource and zero-copy ownership semantics;
-- reusable backend-contract/equivalence validation;
-- scoped ECSS-E-ST-50-12C software traceability;
-- STM32H755 DMA/cache/provider-boundary evidence.
-
-### Physical functional status
-
-Functional hardware testing passes across:
-
-- PC ↔ Raspberry Pi 5;
-- PC ↔ STM32H755;
-- Raspberry Pi 5 ↔ STM32H755.
-
-The tested STM32 runs verified payload integrity without final application mismatch, MCU fault or unrecovered link failure.
-
-### Active performance investigation
-
-Performance interpretation is still not qualified.
-
-Current development includes:
-
-- in-memory CPU profiling;
-- TX-slot diagnostics;
-- transport/carrier accounting;
-- ACK/retry observability;
-- comparison of PC/Pi host behavior against STM32 clock profiles;
-- repeatable benchmark orchestration.
-
-The active investigation must determine whether the observed throughput anomalies are dominated by:
-
-- ACK timeout/retransmission behavior;
-- AF_PACKET/host scheduling;
-- STM32 polling/MAC-DMA behavior;
-- fragmentation/control overhead;
-- or an intrinsic sequential reliable-echo ceiling.
-
-No timeout/default change should be treated as a fix until that root cause is measured.
-
-### Branch/release note
-
-The development line is substantially ahead of v0.7.0 main and remains the active pre-v0.8 engineering line. Release-branch reconciliation/governance is still part of the pre-1 cleanup.
-
----
-
-## EXN
-
-EXN is the **single authority for system architecture and mission-visible component-to-component ICDs**.
-
-### Interface ownership
-
-The current rule is:
-
-- EXN owns interfaces between logical components, regardless of physical deployment.
-- PI-CAM ↔ PI-COMMS is therefore an EXN-owned component interface even when both run on one Raspberry Pi.
-- Internal CM7↔CM4 IPC, KV260 PS↔PL implementation, Linux process layouts, driver internals and Ground daemon/UI internals stay in their component repositories.
-
-EXN owns APIDs, PUS services/subservices, payload layouts, routing semantics, HK contracts, events and recovery protocols.
-
-### Current architecture
-
-Mission interfaces use CCSDS/PUS Revision C.
-
-Logical components include:
-
-- OBC / STM32H755 — spacecraft authority;
-- PI-CAM — camera/product component;
-- PI-COMMS — Ground-link component;
-- PI-MGMT — Pi supervision/recovery component;
-- FPGA — image/AI processing component;
-- Ground/HIL.
-
-The current bench topology is:
-
-```text
-Ground ↔ Pi          : Wi-Fi
-Pi ↔ STM32 OBC       : 3.3 V UART + COBS/CCSDS/PUS-C
-STM32 ↔ KV260        : USB CDC-ACM control, optional by deployment
-Pi ↔ KV260           : direct Gigabit Ethernet for payload objects
-```
-
-### P0 integration path
-
-The first complete system path remains:
+The approved P0 baseline was promoted via [EXN PR #26](https://github.com/ExoSpaceLabs/exn/pull/26) on **2026-12-10**; the central reference commit used for downstream pinning is `96e8cf2e4b1696488e259adc81a2bee379ec66b7`. EXN `main` and `develop` heads matched when checked on 2026-12-24. The generated P0 interface artifacts, routing/cached HK, verification, time and event policies are the implementation reference. A frozen definition does **not** imply that the corresponding physical service has been built.
 
 ```text
 Ground / EXN-GS
-      ↓
-PI-COMMS / Antenna
-      ↓
-UART / COBS / CCSDS / PUS-C
-      ↓
-STM32H755 OBC / CM7 / HardRT
+      ↕ Wi-Fi / TCP
+Pi 5: PI-COMMS / Antenna ↔ supervised exn-linkd
+      ↕ 3.3 V UART / COBS / CCSDS PUS-C
+STM32H755 CM7: OBC / HardRT / DAS / CCSDSPack
 ```
 
-The system must be commandable and observable without requiring the FPGA.
+**P0 excludes mandatory camera, KV260, FPGA, CN13 USB and direct Pi–FPGA Ethernet.** An uninstalled optional endpoint is not a failed endpoint. Ground access always routes via Antenna even though the TC logical source remains Ground.
 
-### Current implementation gap
+Current execution gaps: [OBC CM7 bootstrap PR #17](https://github.com/ExoSpaceLabs/exn-mcu-rtos/pull/17), [OBC P0 integration #13](https://github.com/ExoSpaceLabs/exn-mcu-rtos/issues/13), [Pi Antenna #3](https://github.com/ExoSpaceLabs/exn-pi-cam/issues/3), and [Ground adoption/HIL #8–9](https://github.com/ExoSpaceLabs/exn-gs/issues/8). The FPGA processing endpoint and Pi/FPGA object-plane are later independent gates, not P0 release blockers.
 
-The architecture and central ICD are ahead of the component implementations. Remaining system work is concentrated in:
+## WorldSat Monitor — active feature development, not new release
 
-- real OBC bootstrap/runtime;
-- real Pi communications/router path;
-- C11 CCSDSPack/PUS-C endpoint implementation;
-- time/HK/supervision;
-- optional USB/KV260 control;
-- payload object paths;
-- complete node-to-node HIL.
+- Repository README still states **v1.1.0**. GitHub Releases API returned no release entries at this audit; do not treat merged `develop` features as v1.2 publication.
+- Ground-station CRUD, spherical visibility/contact volumes, Earth occlusion, custom/ESTRACK/SatNOGS catalogue import and state persistence advanced through the December GS/GS-CAT merges.
+- Dedicated Analysis workspace [#74](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/74) and shared UTC time cursor/resizable globe [#79](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/79) merged by **2026-12-21**. [AN-03 #80](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/80) geometric backend contact prediction remains **open**.
+- Browser/WebGL end-to-end CI [#39](https://github.com/ExoSpaceLabs/world-sat-monitor/issues/39), v1.2 acceptance [#45](https://github.com/ExoSpaceLabs/world-sat-monitor/issues/45), later contact/network/AOI roadmaps [#47–49](https://github.com/ExoSpaceLabs/world-sat-monitor/issues/47) remain separate qualification/development tracks. Serverless Sites [PR #41](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/41) was merged; the October snapshot's claim that it was still open is obsolete.
 
----
+## SpWKit FPGA and other hardware-dependent development
 
-## EXN-GS
+- **SpWKit FPGA:** proprietary KV260/SpaceWire implementation; LVDS Rev-A adapter design DRC pass and basic VHDL/JTAG procedures are not equivalent to FPGA loopback or physical SpaceWire link acceptance. [Bring-up #6](https://github.com/ExoSpaceLabs/spwkit-fpga/issues/6) remains open.
+- **EXN FPGA AI:** KV260 processing endpoint, PS USB host control, Pi direct Ethernet objects, hardware HK and PL processing are still implementation tasks after the P0 OBC/Ground loop.
+- **EXN-GS:** software HIL baseline exists, but do not claim real P0 hardware acceptance before the actual Antenna/OBC path passes.
+- **EXN Pi/OBC:** documents are ahead of production code; P0 implementation remains the next real integration milestone.
+- **DAS:** maintained at [Inczert/device-abstraction-stack](https://github.com/Inczert/device-abstraction-stack), *outside the ExoSpaceLabs GitHub organization*. Its separately released v0.1.0 package is a dependency; it is not counted as an ExoSpaceLabs organization repository.
 
-EXN-GS implements the Ground/HIL side of the central EXN protocol.
+## Open Pull Requests at the Audit
 
-Current capabilities include:
+- SpWKit: [performance #265](https://github.com/ExoSpaceLabs/spwkit/pull/265), [STM32 burst #269](https://github.com/ExoSpaceLabs/spwkit/pull/269), [ECSS applicability #270](https://github.com/ExoSpaceLabs/spwkit/pull/270).
+- EXN OBC: [CM7 P0 bootstrap #17](https://github.com/ExoSpaceLabs/exn-mcu-rtos/pull/17).
+- WorldSat Monitor: [AN-03 prediction #80](https://github.com/ExoSpaceLabs/world-sat-monitor/pull/80).
 
-- PUS-C TC/TM construction/parsing;
-- CRC-protected CCSDS framing;
-- Service 1 verification;
-- CUC telemetry timestamps;
-- System HK snapshot requests/replies;
-- central endpoint/service constants synchronized from EXN;
-- transport daemon separated from operator/application logic;
-- FTXUI operator client and CLI;
-- Serial/TCP transports;
-- STM32 simulator and HIL smoke coverage.
+No other organization PRs were reported open by GitHub at the time of this audit. **Open issues are not proof that a feature is missing**, and merged features are not automatically releases.
 
-The repository must continue to consume mission semantics from EXN rather than defining independent protocol variants.
+## Approved Execution Priorities (release-first)
 
-The simulator still pins HardRT 0.4.0; upgrading that dependency should remain an explicit regression-tested change rather than following upstream automatically.
+1. **P0 — SpWKit v0.8:** close performance/ACK attribution and ECSS/MIB/API applicability decisions; freeze exact candidate; repeat affected software and real-hardware acceptance; then publish after CI. Do not expand scope without a release-impact rationale.
+2. **P0 — HardRT:** **0.7.0 is already released and physically accepted**. Close publication bookkeeping if any is outstanding; define *bounded* v0.8 scope rather than reopening 0.7 qualification.
+3. **P0 — EXN definitions:** preserve the promoted P0 central ICD; resolve only concrete interoperability defects through central change control; keep downstream artifacts pinned and consistent.
+4. **P1 — EXN Ground↔Antenna↔OBC:** implement and accept the first real vertical slice against the frozen ICD.
+5. **P1/P2 — WorldSat Monitor:** finish AN-03/browser qualification and perform the distinct v1.2 release gate.
+6. **P2 — FPGA tracks:** continue KV260/SpWKit LVDS/RTL qualification and EXN FPGA implementation independently of the P0 control-plane gate.
+7. **Maintenance — CCSDSPack:** published v2.2.0 remains stable while post-release findings are reproduced and triaged.
 
----
-
-## EXN Component Repositories
-
-### exn-pi-cam
-
-Current state:
-
-- Camera, Antenna/PI-COMMS and Platform Management are defined as separate logical components on one Pi;
-- their mission-visible component interfaces are owned centrally by EXN;
-- local process/transport implementation details remain in this repository;
-- platform sensor acquisition/normalization responsibility is defined;
-- P0 remains the Ground ↔ PI-COMMS ↔ OBC path.
-
-Implementation still pending includes:
-
-- Wi-Fi Ground-facing PI-COMMS service;
-- independently supervised exn-linkd UART/COBS/PUS-C router;
-- Pi health/restart behavior;
-- later direct KV260 Ethernet object transfer.
-
-### exn-mcu-rtos
-
-The OBC architecture is defined around:
-
-- CM7 + HardRT;
-- DAS hardware abstraction;
-- released C11 CCSDSPack/PUS-C;
-- UART/COBS/CCSDS framing toward the Pi;
-- 64-bit time authority;
-- endpoint supervision/System HK;
-- board health/watchdog/reset cause;
-- optional CM4 asynchronous worker;
-- feature-gated USB CDC-ACM link toward KV260.
-
-The repository remains implementation-heavy. Immediate blockers are the CM7 bootstrap, PUS-C gateway, Pi UART path and the P0 real Ground↔Pi↔OBC loop.
-
-### exn-fpga-ai
-
-The repository owns FPGA implementation internals such as:
-
-- KV260 PS/PL design;
-- local job-engine behavior;
-- sensor acquisition internals.
-
-Mission-visible FPGA interfaces remain defined by EXN.
-
-Immediate implementation work includes:
-
-- PS/Linux USB CDC-ACM OBC control endpoint;
-- direct Ethernet Service 220 payload-object path;
-- reference hardware HK;
-- later PL acceleration/inference implementation.
-
----
-
-## WorldSat Monitor
-
-**Current application baseline:** **v1.1.0**.
-
-### v1.1 baseline
-
-v1.1 includes:
-
-- bounded CelesTrak retry/backoff;
-- catalog caching and stale fallback;
-- orbital-source provenance;
-- source/element age and freshness;
-- provider health/attention state;
-- deterministic provider-priority/fallback policy;
-- provider-capabilities API;
-- persistent satellite/group/provider/propagation state;
-- Docker Compose deployment.
-
-### Active post-v1.1 development
-
-The development branch is ahead of release main and now includes additional UI qualification work such as:
-
-- mobile control usability;
-- visible/recoverable API error paths;
-- diagnostics for failure states.
-
-Open work still includes:
-
-- real browser Playwright E2E against production-built Compose;
-- actual WebGL/MapLibre rendered-scene validation;
-- screenshot/pixel-difference evidence for visual behavior;
-- release pull-only browser smoke against published images;
-- later Space-Track/multi-provider work.
-
-A separate open PR provides a serverless ChatGPT Sites backend/deployment path while preserving the normal Docker Compose architecture.
-
----
-
-## SpWKit FPGA
-
-The private SpWKit FPGA repository is the implementation-specific hardware companion to public SpWKit.
-
-### Current bring-up state
-
-The repository has progressed beyond architecture-only setup:
-
-- KV260/Vivado bring-up documentation is active;
-- a minimal blink design has been cleaned up and standardized on VHDL;
-- superseded SystemVerilog blink RTL has been removed;
-- JTAG probing now includes a guard against freezing a live Linux system;
-- Rev-A LVDS adapter design remains available and DRC-clean.
-
-The first FPGA validation issue remains open because the complete reproducible bring-up and visible/measurable GPIO proof is not yet closed.
-
-### Remaining implementation
-
-Still pending:
-
-- validated GPIO/ILA workflow;
-- LVDS TX/RX electrical I/O;
-- serializer/deserializer building blocks;
-- project-owned SpaceWire link-state/controller RTL;
-- packet datapath/buffering;
-- PS↔PL integration;
-- low-level SpWKit provider/driver integration;
-- physical SpaceWire HIL.
-
-This repository remains intentionally separate from generic SpWKit software-release readiness.
-
----
-
-## Current Active Pull Requests
-
-At this snapshot the main active engineering PRs are:
-
-- **CCSDSPack:** v2.2 C11 validation-ownership refactors;
-- **SpWKit:** end-to-end transport performance campaign;
-- **WorldSat Monitor:** serverless ChatGPT Sites deployment path preserving Compose.
-
-HardRT has no equivalent active release PR because 0.6.0 is already published and main/develop are aligned.
-
----
-
-## Current Execution Order
-
-1. **SpWKit:** complete diagnostics/root-cause work for the ACK/retry performance anomaly, then requalify the affected transport path.
-2. **EXN MCU:** implement CM7 HardRT+DAS + CCSDSPack v2.1 baseline and bring up the Pi UART/PUS-C path.
-3. **EXN Pi:** implement PI-COMMS/exn-linkd and independently supervised P0 Ground↔Pi↔OBC routing.
-4. **EXN-GS:** validate the existing PUS-C Ground/HIL stack against the real Pi/OBC path.
-5. **CCSDSPack:** continue v2.2 single-authority validation cleanup without destabilizing released v2.1.
-6. **HardRT:** begin 0.7 timing/interference qualification and analytical-bound work on top of the released 0.6 contract.
-7. **SpWKit FPGA:** close reproducible KV260/GPIO bring-up, then advance into LVDS and owned SpaceWire RTL.
-8. **WorldSat Monitor:** finish browser/WebGL E2E qualification while integrating the alternative Sites deployment cleanly.
-9. **EXN FPGA AI:** implement the optional control/object endpoints after the P0 spacecraft-control path is operational.
-
-## Dependency Position
-
-```text
-CCSDSPack
-├── v2.1.0 released
-└── v2.2 boundary/validation refactor active
-
-HardRT
-├── 0.6.0 released
-├── main == develop
-└── 0.7 timing/interference qualification next
-
-SpWKit
-├── v0.7.0 released
-├── physical functionality qualified
-└── performance/root-cause qualification active
-
-EXN
-├── central PUS-C architecture + complete component ICD ownership
-├── EXN-GS implementation baseline
-├── Pi P0 communications implementation pending
-├── MCU/OBC implementation pending
-└── optional FPGA integration pending
-
-WorldSat Monitor
-├── v1.1.0 baseline
-├── post-release UI validation on develop
-└── browser/WebGL + Sites work active
-```
-
-The portfolio is now split cleanly between **released foundations**, **measurement/qualification work**, and **EXN component implementation**. Those categories should remain explicit so an open roadmap issue is not mistaken for an unreleased or missing core feature.
+**Release discipline:** hardware qualification ≠ system integration qualification; software/ECSS scope claims ≠ full physical SpaceWire compliance; `develop` ≠ published version; a passed targeted test ≠ full unfiltered release campaign.
