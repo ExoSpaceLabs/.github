@@ -8,49 +8,41 @@ ExoSpaceLabs develops open-source engineering infrastructure for spacecraft comm
 
 ## Project Portfolio
 
-| Project | Lifecycle | Current position |
+| Project | Lifecycle / current baseline | Engineering state (2026-12-24) |
 | --- | --- | --- |
-| **[CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/CCSDSPack/main/docs/imgs/Logo.png" alt="CCSDSPack logo" height="64"> | **Stable / v2.1.0** | Layered CCSDS Space Packet library with an authoritative C11 protocol core and compatible C++17 API. v2.1.0 was published on 2026-10-25 after Raspberry Pi 5/native arm64 and NUCLEO-H755ZI-Q qualification. Development has moved to v2.2, where C11 is being made the single authority for protocol validation across remaining C++ boundaries. |
-| **[HardRT](https://github.com/ExoSpaceLabs/hardrt)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/hardrt/main/docs/images/HardRT_logo.png" alt="HardRT logo" height="84"> | **Stable / 0.6.0** | Static-allocation real-time kernel with bounded IPC timeouts, bounded transitive priority inheritance, and phase-preserving periodic timing. 0.6.0 was published on 2026-10-25 after full STM32H755 qualification. main and develop are currently aligned; the next major engineering phase is deeper timing/interference qualification toward the 1.0 hard-real-time contract. |
-| **[SpWKit](https://github.com/ExoSpaceLabs/spwkit)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/spwkit/main/img/SpWKit_logo.png" alt="SpWKit logo" height="48"> | **Stable / v0.7.0 · active pre-v1 development** | Portable C11 SpaceWire development and integration toolkit with simulation, distributed transports, Linux virtual devices, and a public hardware-driver contract. Physical RAW-Ethernet functionality passes across PC, Raspberry Pi 5, and STM32H755. Current development is instrumenting and qualifying end-to-end transport performance, including ACK/retry and TX-slot diagnostics, before the v0.8 readiness freeze. |
-| **[EXN](https://github.com/ExoSpaceLabs/exn)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/exn/main/docs/images/exn_logo_transparent.png" alt="EXN logo" height="76"> | **Active architecture / integration** | Modular satellite-avionics demonstrator and the single authority for EXN system architecture and component-to-component ICDs. Mission interfaces use CCSDS/PUS-C; the P0 path is Ground → Pi communications → STM32 OBC, while FPGA support remains modular. EXN owns interfaces between logical components even when they share one physical host; component-internal implementation contracts remain local to their repositories. |
-| **[EXN-GS](https://github.com/ExoSpaceLabs/exn-gs)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/exn/main/docs/images/exn_logo_transparent.png" alt="EXN logo" height="76"> | **Active / PUS-C HIL baseline** | C++17 Ground/HIL environment with transport daemon, operator UI, CLI, STM32 simulator, Serial/TCP links, PUS-C packet handling, Service 1 verification, System HK support, and central-ICD-driven mission semantics. |
-| **[WorldSat Monitor](https://github.com/ExoSpaceLabs/world-sat-monitor)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/world-sat-monitor/main/frontend/public/favicon.svg" alt="WorldSat Monitor logo" height="68"> | **Stable / v1.1.0 · active post-release development** | Self-hosted satellite and constellation situational-awareness platform with backend SGP4 propagation, provider resilience, source provenance, persistent state, and interactive 3D Earth visualization. Post-v1.1 work includes mobile/error-path UI qualification, browser/WebGL end-to-end validation, and a serverless ChatGPT Sites deployment path that does not replace the normal Docker Compose flow. |
+| **[CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/CCSDSPack/main/docs/imgs/Logo.png" alt="CCSDSPack logo" height="64"> | **Released v2.2.0** | Published 2026-12-12 with C11/C++17 protocol-boundary consolidation and incremental stream reception. Pi 5 arm64 and STM32H755 physical acceptance PASS. Post-release validation/compliance proposals are being triaged for a possible v2.2.1, not established release failures. |
+| **[HardRT](https://github.com/ExoSpaceLabs/hardrt)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/hardrt/main/docs/images/HardRT_logo.png" alt="HardRT logo" height="84"> | **Released 0.7.0** | Published 2026-12-20 after full STM32H755 CM7 qualification: **16/16 functional, 56/56 benchmark PASS**. Bounded timeout-queue operations and deeper timing instrumentation; future v0.8 work remains distinct from this accepted baseline. |
+| **[SpWKit](https://github.com/ExoSpaceLabs/spwkit)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/spwkit/main/img/SpWKit_logo.png" alt="SpWKit logo" height="48"> | **Released v0.7.0; v0.8 in development** | Portable C11 SpaceWire-facing software stack, simulation, UDP, Linux virtual devices, DRIVER contract. Physical PC↔Pi↔STM32 RAW-Ethernet functionality PASS. End-to-end throughput attribution, STM32 RX burst sensitivity and ECSS node management/MIB applicability remain pre-v0.8 gates, not qualified native SpaceWire electrical links. |
+| **[EXN](https://github.com/ExoSpaceLabs/exn)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/exn/main/docs/images/exn_logo_transparent.png" alt="EXN logo" height="76"> | **P0 ICD approved; no system release** | Central PUS-C architecture, generated interface model and P0 runtime/verification/HK definitions promoted to main on 2026-12-10. Main/develop aligned at this audit. Actual Ground → PI-COMMS → STM32 OBC hardware implementation remains the next acceptance gate. |
+| **[EXN-GS](https://github.com/ExoSpaceLabs/exn-gs)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/exn/main/docs/images/exn_logo_transparent.png" alt="EXN logo" height="76"> | **Active HIL baseline; no release** | Host C++17 transport daemon, CLI, FTXUI and simulator exist. Must adopt the promoted P0 central ICD and demonstrate the real Pi/OBC end-to-end loop before claiming system acceptance. |
+| **[WorldSat Monitor](https://github.com/ExoSpaceLabs/world-sat-monitor)**<br><img src="https://raw.githubusercontent.com/ExoSpaceLabs/world-sat-monitor/main/frontend/public/favicon.svg" alt="WorldSat Monitor logo" height="68"> | **Documented v1.1.0 baseline; active development** | Self-hosted 3D satellite/constellation platform. Develop now includes ground-station visibility/contacts and ESTRACK/SatNOGS catalogue plus dedicated Analysis and shared UTC cursor. Backend contact timeline PR #80 and browser qualification remain open; **not a published v1.2 release**. |
+
+Private EXN implementation and SpWKit FPGA companion repositories are tracked separately in [Project Status](../docs/PROJECTSTATUS.md); their design/bring-up progress is not represented as a public software release.
 
 ## Current Engineering Position
 
-The reusable foundations have moved from release preparation into active follow-on development:
+**Released and hardware-accepted foundations**
 
 ```text
-CCSDSPack
-├── v2.1.0 released and hardware-qualified
-└── v2.2 active
-    └── C11 becomes sole protocol-validation authority at C++ boundaries
-
-HardRT
-├── 0.6.0 released and STM32H755-qualified
-├── main == develop
-└── next: 0.7 timing / interference / analytical qualification
-
-SpWKit
-├── v0.7.0 released
-├── physical PC ↔ Pi ↔ STM32 functionality PASS
-└── transport performance qualification active
-    ├── ACK/retry investigation
-    └── CPU / TX-slot / carrier-frame diagnostics
-
-EXN
-├── central PUS-C component-to-component ICD defined
-├── P0 Ground ↔ Pi communications ↔ STM32 OBC
-├── FPGA deployment optional
-└── component implementation + end-to-end HIL remain the main system work
-
-WorldSat Monitor
-├── v1.1.0 baseline
-├── post-v1.1 UI resilience/mobile validation on develop
-├── browser/WebGL E2E qualification open
-└── serverless Sites deployment PR active
+CCSDSPack v2.2.0  [GitHub Release 2026-12-12] [Pi 5 + STM32H755 PASS]
+HardRT 0.7.0      [GitHub Release 2026-12-20] [H755 16/16 + 56/56 PASS]
+SpWKit v0.7.0     [GitHub Release 2026-09-21] [physical RAW-Ethernet functional PASS]
 ```
+
+**Active engineering and release priorities**
+
+```text
+P0  SpWKit v0.8         transport performance + ECSS/MIB/API readiness
+P0  HardRT             0.7 publication complete; scope v0.8 timing/PI work
+P0  EXN definitions    P0 ICD promoted; maintain central consistency
+P1  EXN implementation Ground ↔ Pi Antenna ↔ STM32 OBC integration/HIL
+P1  WorldSat Monitor   AN-03 contact prediction + browser acceptance; v1.2 gate
+P2  FPGA tracks        private KV260/SpaceWire RTL and optional EXN FPGA node
+```
+
+**Qualification boundaries:** validated STM32/RAW Ethernet tests are not physical SpaceWire electrical HIL; published kernel benchmarks are not universal WCET or schedulability certification; merged development work is not automatically a tagged release.
+
+The current versions, active pull requests, qualification evidence and all organization repositories are recorded in **[Project Status](../docs/PROJECTSTATUS.md)**.
 
 ## Engineering Focus
 
